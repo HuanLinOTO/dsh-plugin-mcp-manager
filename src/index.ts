@@ -19,9 +19,10 @@
  *                                                                │ 配置 HMR 实时挂载
  *                                                                ▼
  *                                                  官方 mcp-client 实例（连接+注册工具）
- *   GUI 状态/工具浏览 <──ctx.tools.schemas() 过滤 mcp__──┘
+ *   GUI 状态/工具浏览 <──ctx.tools.getAll() 过滤 mcp__──┘
  */
 import type { Context } from '@deepseek-ai/cordis'
+import { projectToolSchema } from '@deepseek-ai/dsh-tools'
 import {
   createRegistry,
   resolveLoadOverlayPatches,
@@ -31,12 +32,18 @@ import {
 } from './registry.ts'
 import { createMcpTools } from './tools.ts'
 
-/** webServer 注册契约（对齐 plugin-console）。 */
+/** webServer 注册契约（对齐 plugin-console / @deepseek-ai/dsh-host-webserver）。 */
 interface WebServerLike {
   register(route: {
     kind: 'exact' | 'prefix'
     path: string
     handler: (req: unknown, res: { statusCode: number; setHeader(k: string, v: string): void; end(body: string): void }) => void | Promise<void>
+    /**
+     * 0.2.3-alpha.3 新增：默认 'required'（需要 live Peer 的 token 认证）。
+     * 本插件全部路由只被 Web UI 同源 fetch（带 Cookie）调用，无 `<img>` /
+     * iframe / 外部跳转入口 → 一律 'required'，显式写出便于阅读。
+     */
+    auth?: 'anonymous' | 'required' | 'deny'
   }): () => void
 }
 
@@ -64,7 +71,7 @@ export const inject = ['webServer', 'tools']
 interface ManagerCtx extends Context {
   webServer?: WebServerLike
   // `tools` 来自 @deepseek-ai/dsh-tools 的 Context merge（ToolRuntime：
-  // register(definition) / schemas()），v0.1.2-alpha.1 起由宿主提供真实类型。
+  // register(definition) / getAll()），v0.1.2-alpha.1 起由宿主提供真实类型。
 }
 
 /** 读请求体（POST/PUT）。 */
@@ -162,7 +169,7 @@ export function apply(ctx: ManagerCtx): void {
           if (row !== undefined) markConnecting(row.config.serverName)
         }
       },
-      registeredToolNames: () => (ctx.tools?.schemas() ?? []).map(s => s.name),
+      registeredToolNames: () => (ctx.tools?.getAll() ?? []).map(d => d.name),
       connectingSince,
       selfId: '@huanlin/dsh-plugin-mcp-manager',
     })
@@ -181,6 +188,9 @@ export function apply(ctx: ManagerCtx): void {
     const disposeRoutes = webServer.register({
       kind: 'prefix',
       path: '/api/mcp-manager',
+      // 全部端点（GET /servers /tools /status、POST/PUT/PATCH/DELETE）仅由
+      // 本插件的 Plugins 页面板同源 fetch 调用；无匿名消费方 → 强制认证。
+      auth: 'required',
       handler: async (req, res) => {
         const json = (status: number, body: unknown): void => {
           res.statusCode = status
@@ -196,7 +206,7 @@ export function apply(ctx: ManagerCtx): void {
         try {
           // GET /servers — 列出注册表 + 运行态工具数
           if (method === 'GET' && (path === '/api/mcp-manager/servers' || path === '/api/mcp-manager/servers/')) {
-            const toolNames = (ctx.tools?.schemas() ?? []).map(s => s.name)
+            const toolNames = (ctx.tools?.getAll() ?? []).map(d => d.name)
             const servers = registry.listServers().map(row => {
               const prefix = `mcp__${row.config.serverName}__`
               const toolCount = row.disabled ? 0 : toolNames.filter(n => n.startsWith(prefix)).length
@@ -217,9 +227,9 @@ export function apply(ctx: ManagerCtx): void {
             return
           }
 
-          // GET /tools — 工具浏览：ctx.tools.schemas() 过滤 mcp__ 前缀，按 serverName 分组
+          // GET /tools — 工具浏览：ctx.tools.getAll() 过滤 mcp__ 前缀，按 serverName 分组
           if (method === 'GET' && (path === '/api/mcp-manager/tools' || path === '/api/mcp-manager/tools/')) {
-            const schemas = ctx.tools?.schemas() ?? []
+            const schemas = (ctx.tools?.getAll() ?? []).map(d => projectToolSchema(d, false))
             const mcpToolsList = schemas
               .filter(s => s.name.startsWith('mcp__'))
               .map(s => {
@@ -241,7 +251,7 @@ export function apply(ctx: ManagerCtx): void {
 
           // GET /status — 每个服务器的运行态状态
           if (method === 'GET' && (path === '/api/mcp-manager/status' || path === '/api/mcp-manager/status/')) {
-            const toolNames = (ctx.tools?.schemas() ?? []).map(s => s.name)
+            const toolNames = (ctx.tools?.getAll() ?? []).map(d => d.name)
             const status = registry.listServers().map(row => {
               const prefix = `mcp__${row.config.serverName}__`
               const toolCount = row.disabled ? 0 : toolNames.filter(n => n.startsWith(prefix)).length

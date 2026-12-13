@@ -28,7 +28,7 @@ export interface McpToolDeps {
   deleteServer(id: string): boolean
   /** 设置禁用状态（entry-level disabled 字段；config 保留）。 */
   setServerDisabled(id: string, disabled: boolean): void
-  /** 运行态：已注册工具 schemas（ctx.tools.schemas()），用于按 serverName 计数。 */
+  /** 运行态：已注册工具名（ctx.tools.getAll()），用于按 serverName 计数。 */
   registeredToolNames(): string[]
   /** 各 serverName 最近配置写入时间戳（推断「连接中」中间状态）。 */
   connectingSince: Map<string, number>

@@ -1,7 +1,7 @@
 {
   "name": "@huanlin/dsh-plugin-mcp-manager",
   "description": "MCP 服务器管理面板：GUI 增删改 MCP 服务器配置（写入 profile cordis.patch.yml 的 mcp-client insert 行，配置 HMR 实时挂载）+ 工具浏览 + agent 面 mcp_* 管理工具。连接生命周期委托官方 @deepseek-ai/dsh-mcp-client。",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "publishConfig": {
     "access": "public"
   },
@@ -45,16 +45,17 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "react": "^18.2.0",
-    "@deepseek-ai/dsh-tools": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-llm": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-app-boot": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-ui-renderer": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-locale": "^0.2.2-rc.1"
+    "@deepseek-ai/cordis": "~4.2.0-alpha.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@deepseek-ai/dsh-tools": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-llm": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-app-boot": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-slots": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-locale": "^0.3.0-alpha.1"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-app-boot": {
@@ -74,13 +75,15 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/dsh-app-boot": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-client-ui-primitives": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-mcp-client": "^0.2.2-rc.1",
-    "@deepseek-ai/dsh-tools": "^0.2.2-rc.1",
-    "@types/react": "~18.3.1",
+    "@deepseek-ai/dsh-app-boot": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-client-ui-primitives": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-mcp-client": "^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-tools": "^0.3.0-alpha.1",
+    "@types/react": "~19.3",
+    "@types/react-dom": "~19.3",
     "@types/node": "^22.0.0",
-    "react": "^18.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsdown": "^0.22.2",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0",
@@ -90,6 +93,6 @@
     "yaml": "^2.4.0"
   },
   "engines": {
-    "node": ">=24.9.0"
+    "node": "^24.22.3 || >=26.13.1"
   }
 }
